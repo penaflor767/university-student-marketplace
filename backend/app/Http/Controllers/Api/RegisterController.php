@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Services\RegisterUser;
+use App\Services\TurnstileVerifier;
 use Closure;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -15,8 +16,16 @@ class RegisterController extends Controller
 
     private const PASSWORD_REGEX = '/(*UCP)\A(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9\s])\S{8,}\z/u';
 
-    public function store(Request $request, RegisterUser $registerUser): JsonResponse
-    {
+    public function store(
+        Request $request,
+        RegisterUser $registerUser,
+        TurnstileVerifier $turnstile,
+    ): JsonResponse {
+        $captcha = $request->validate([
+            'cf-turnstile-response' => ['required', 'string', 'max:2048'],
+        ]);
+        $turnstile->ensureValid($captcha['cf-turnstile-response'], $request->ip());
+
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'username' => [

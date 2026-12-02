@@ -1,0 +1,6 @@
+{
+  "terminal.integrated.env.windows": {
+    "PATH": "C:\\Users\\Nicko James\\.config\\php\\8.5.12;${env:PATH}"
+  },
+  "php.validate.executablePath": "C:\\Users\\Nicko James\\.config\\php\\8.5.12\\php.exe"
+}

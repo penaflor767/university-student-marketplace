@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Services\TurnstileVerifier;
 use Closure;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Http\JsonResponse;
@@ -13,8 +14,13 @@ use Illuminate\Validation\ValidationException;
 
 class AuthController extends Controller
 {
-    public function login(Request $request): JsonResponse
+    public function login(Request $request, TurnstileVerifier $turnstile): JsonResponse
     {
+        $captcha = $request->validate([
+            'cf-turnstile-response' => ['required', 'string', 'max:2048'],
+        ]);
+        $turnstile->ensureValid($captcha['cf-turnstile-response'], $request->ip());
+
         $credentials = $request->validate([
             'email' => ['required', 'string', 'email', 'max:255'],
             'password' => [
@@ -65,6 +71,7 @@ class AuthController extends Controller
             'user' => [
                 'id' => $user->getKey(),
                 'name' => $user->name,
+                'username' => $user->username,
                 'email' => $user->email,
                 'roles' => $user->roles()->orderBy('slug')->pluck('slug'),
             ],

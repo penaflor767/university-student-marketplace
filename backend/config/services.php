@@ -35,4 +35,22 @@ return [
         ],
     ],
 
+    'turnstile' => [
+        'site_key' => env('TURNSTILE_SITE_KEY'),
+        'secret_key' => env('TURNSTILE_SECRET_KEY'),
+        'ca_bundle' => env('TURNSTILE_CA_BUNDLE'),
+    ],
+
+    'google' => [
+        'client_id' => env('GOOGLE_CLIENT_ID'),
+        'client_secret' => env('GOOGLE_CLIENT_SECRET'),
+        'redirect' => env('GOOGLE_REDIRECT_URI', env('APP_URL').'/api/auth/google/callback'),
+        'frontend_url' => env('FRONTEND_URL', 'http://localhost:3000'),
+        'guzzle' => [
+            'verify' => env('GOOGLE_CA_BUNDLE') ?: true,
+            'connect_timeout' => 5,
+            'timeout' => 15,
+        ],
+    ],
+
 ];

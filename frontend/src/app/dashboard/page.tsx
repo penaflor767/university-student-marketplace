@@ -141,14 +141,18 @@ export default function DashboardPage() {
           <span className="brand-mark">C</span>
           <span>campus<span className="brand-light">market</span></span>
         </Link>
-        <button
-          className="button button-outline button-small"
-          disabled={loggingOut}
-          onClick={() => void handleLogout()}
-          type="button"
-        >
-          {loggingOut ? "Signing out…" : "Log out"}
-        </button>
+        <div className="market-nav">
+          <Link className="text-link" href="/marketplace">Marketplace</Link>
+          <Link className="text-link" href="/cart">Cart</Link>
+          <button
+            className="button button-outline button-small"
+            disabled={loggingOut}
+            onClick={() => void handleLogout()}
+            type="button"
+          >
+            {loggingOut ? "Signing out…" : "Log out"}
+          </button>
+        </div>
       </header>
 
       <section className="dashboard-main">

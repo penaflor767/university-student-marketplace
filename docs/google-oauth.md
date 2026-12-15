@@ -42,12 +42,26 @@ in the frontend environment. `GOOGLE_CA_BUNDLE` is optional and should point
 to a trusted PEM CA bundle only if PHP reports a certificate-verification
 failure when exchanging the authorization code.
 
+Google sign-in is restricted on the backend to exact email domains in
+`GOOGLE_ALLOWED_EMAIL_DOMAINS`. The default for Caraga State University is
+`carsu.edu.ph`; use a comma-separated list if the university has additional
+official student or faculty email domains:
+
+```dotenv
+GOOGLE_ALLOWED_EMAIL_DOMAINS=carsu.edu.ph,additional.official-domain.edu.ph
+```
+
+Only verified Google emails whose domain exactly matches an allowlisted domain
+can create or access an account. Subdomains and lookalike domains are not
+accepted. Confirm the institution's official email domains before adding them.
+
 ## Test sign-in
 
 1. Start Laravel at `http://localhost:8000` and Next.js at
    `http://localhost:3000`.
 2. Open `/login` and click **Continue with Google**.
-3. Complete Google consent using an account with a verified email address.
+3. Complete Google consent using a verified account on an allowed university
+   email domain.
 4. Confirm the browser returns to `/dashboard` and shows the account and its
    Buyer role (for a newly created account).
 5. Refresh the dashboard and confirm the Sanctum session remains active.
@@ -69,6 +83,8 @@ across the external redirect.
 - **Consent denied**: Try again and approve access; the app returns to login
   with a safe cancellation message.
 - **Unverified email**: Use a Google account whose email is verified.
+- **University email required**: Sign in with an account on an exact domain
+  listed in `GOOGLE_ALLOWED_EMAIL_DOMAINS` in the backend environment.
 - **State validation failed**: Start from the app's login page, keep cookies
   enabled, and avoid reusing or opening an old callback URL. The callback
   requires the session that initiated OAuth.

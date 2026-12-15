@@ -9,6 +9,7 @@ export default function Home() {
           <span>campus<span className="brand-light">market</span></span>
         </Link>
         <nav aria-label="Main navigation" className="header-actions">
+          <Link className="text-link" href="/marketplace">Browse</Link>
           <Link className="text-link" href="/login">Log in</Link>
           <Link className="button button-small" href="/register">Create account</Link>
         </nav>
@@ -23,8 +24,8 @@ export default function Home() {
             A more useful marketplace starts right here.
           </p>
           <div className="hero-actions">
-            <Link className="button" href="/register">Join your campus <span aria-hidden="true">→</span></Link>
-            <Link className="text-link" href="/login">I already have an account</Link>
+            <Link className="button" href="/marketplace">Explore marketplace <span aria-hidden="true">→</span></Link>
+            <Link className="text-link" href="/register">Join your campus</Link>
           </div>
           <div className="trust-note">
             <span className="trust-icon" aria-hidden="true">✓</span>

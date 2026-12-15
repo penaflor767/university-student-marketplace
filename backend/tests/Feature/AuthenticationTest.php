@@ -48,6 +48,7 @@ class AuthenticationTest extends TestCase
             'services.google.client_secret' => 'test-google-client-secret',
             'services.google.redirect' => 'http://localhost:8000/api/auth/google/callback',
             'services.google.frontend_url' => 'http://localhost:3000',
+            'services.google.allowed_email_domains' => ['example.test'],
         ]);
         $this->turnstileFakeResponse = Http::response([
             'success' => true,
@@ -349,6 +350,44 @@ class AuthenticationTest extends TestCase
 
         $this->assertDatabaseMissing('users', [
             'email' => 'unverified-google@example.test',
+        ]);
+        $this->assertGuest('web');
+    }
+
+    public function test_google_callback_rejects_email_outside_allowed_university_domains(): void
+    {
+        config(['services.google.allowed_email_domains' => ['carsu.edu.ph']]);
+        $this->mockGoogleUser([
+            'id' => 'google-subject-outside-university',
+            'name' => 'Outside University User',
+            'email' => 'student@example.test',
+            'verified_email' => true,
+        ]);
+
+        $this->googleCallback()
+            ->assertRedirect('http://localhost:3000/login?oauth_error=university_email');
+
+        $this->assertDatabaseMissing('users', [
+            'email' => 'student@example.test',
+        ]);
+        $this->assertGuest('web');
+    }
+
+    public function test_google_callback_requires_an_exact_allowed_email_domain(): void
+    {
+        config(['services.google.allowed_email_domains' => ['carsu.edu.ph']]);
+        $this->mockGoogleUser([
+            'id' => 'google-subject-spoofed-domain',
+            'name' => 'Spoofed Domain User',
+            'email' => 'student@carsu.edu.ph.attacker.test',
+            'verified_email' => true,
+        ]);
+
+        $this->googleCallback()
+            ->assertRedirect('http://localhost:3000/login?oauth_error=university_email');
+
+        $this->assertDatabaseMissing('users', [
+            'email' => 'student@carsu.edu.ph.attacker.test',
         ]);
         $this->assertGuest('web');
     }

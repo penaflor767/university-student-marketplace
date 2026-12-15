@@ -10,6 +10,7 @@ import TurnstileWidget from "@/components/turnstile-widget";
 const oauthErrorMessages: Record<string, string> = {
   cancelled: "Google sign-in was cancelled. You can try again or use your email and password.",
   unverified_email: "Your Google account must have a verified email address.",
+  university_email: "Use your verified university Google account to sign in.",
   state: "Google sign-in could not be verified. Please try again.",
   provider: "Google sign-in could not be completed. Please try again.",
   not_configured: "Google sign-in is not configured yet. Use your email and password instead.",

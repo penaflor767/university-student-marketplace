@@ -78,6 +78,10 @@ class GoogleAuthController extends Controller
             return $this->loginRedirect('provider');
         }
 
+        if (! $this->hasAllowedEmailDomain($email)) {
+            return $this->loginRedirect('university_email');
+        }
+
         $name = trim((string) $googleUser->getName());
         if ($name === '') {
             $name = Str::before($email, '@');
@@ -129,6 +133,20 @@ class GoogleAuthController extends Controller
         $verified = $rawUser['email_verified'] ?? $rawUser['verified_email'] ?? false;
 
         return $verified === true;
+    }
+
+    private function hasAllowedEmailDomain(string $email): bool
+    {
+        $separator = strrpos($email, '@');
+        if ($separator === false) {
+            return false;
+        }
+
+        $domain = mb_strtolower(substr($email, $separator + 1));
+        $allowedDomains = config('services.google.allowed_email_domains', []);
+
+        return is_array($allowedDomains)
+            && in_array($domain, $allowedDomains, true);
     }
 
     private function isConfigured(): bool

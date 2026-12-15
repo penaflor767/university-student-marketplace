@@ -21,6 +21,8 @@ export default function MarketplacePage() {
   const [sellerListings, setSellerListings] = useState<MarketplaceListing[]>([]);
   const [category, setCategory] = useState("");
   const [search, setSearch] = useState("");
+  const [categoriesLoading, setCategoriesLoading] = useState(true);
+  const [categoryError, setCategoryError] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
@@ -47,10 +49,16 @@ export default function MarketplacePage() {
 
     void marketplaceApi.categories()
       .then((items) => {
-        if (active) setCategories(items);
+        if (active) {
+          setCategories(items);
+          if (items.length === 0) setCategoryError("No active categories are available. Refresh the page or contact an administrator.");
+        }
       })
       .catch((requestError: unknown) => {
-        if (active) setError(requestError instanceof Error ? requestError.message : "Could not load categories.");
+        if (active) setCategoryError(requestError instanceof Error ? requestError.message : "Could not load categories.");
+      })
+      .finally(() => {
+        if (active) setCategoriesLoading(false);
       });
 
     return () => {
@@ -169,11 +177,12 @@ export default function MarketplacePage() {
         setError(requestError instanceof Error ? requestError.message : "The listing was published, but the page could not refresh.");
       }
     } catch (requestError) {
-      setFormError(
-        requestError instanceof ApiError
-          ? Object.values(requestError.validationErrors).flat().join(" ")
-          : requestError instanceof Error ? requestError.message : "Could not publish this listing.",
-      );
+      if (requestError instanceof ApiError) {
+        const validationMessages = Object.values(requestError.validationErrors).flat();
+        setFormError(validationMessages.length > 0 ? validationMessages.join(" ") : requestError.message);
+      } else {
+        setFormError(requestError instanceof Error ? requestError.message : "Could not publish this listing.");
+      }
     } finally {
       setPublishing(false);
     }
@@ -315,10 +324,16 @@ export default function MarketplacePage() {
               </label>
               <label>
                 Category
-                <select onChange={(event) => setForm({ ...form, category_id: event.target.value })} required value={form.category_id}>
-                  <option value="">Choose one</option>
+                <select
+                  disabled={categoriesLoading || categories.length === 0}
+                  onChange={(event) => setForm({ ...form, category_id: event.target.value })}
+                  required
+                  value={form.category_id}
+                >
+                  <option value="">{categoriesLoading ? "Loading categories…" : categories.length === 0 ? "No categories available" : "Choose one"}</option>
                   {categories.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
                 </select>
+                {categoryError && <span className="field-error" role="alert">{categoryError}</span>}
               </label>
               <label>
                 Price (PHP)
@@ -353,7 +368,7 @@ export default function MarketplacePage() {
                 {imageFile && <span className="field-hint">Selected: {imageFile.name}</span>}
               </label>
               {formError && <p className="form-alert listing-form-wide" role="alert">{formError}</p>}
-              <button className="button listing-form-wide listing-submit" disabled={publishing} type="submit">
+              <button className="button listing-form-wide listing-submit" disabled={publishing || categoriesLoading || categories.length === 0} type="submit">
                 {publishing ? "Publishing…" : "Publish listing"}
               </button>
             </form>

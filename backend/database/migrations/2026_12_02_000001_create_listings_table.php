@@ -25,19 +25,21 @@ return new class extends Migration
             $table->index(['seller_id', 'status', 'updated_at']);
         });
 
-        DB::statement(<<<'SQL'
-            ALTER TABLE listings
-                ADD CONSTRAINT listings_price_nonnegative_check
-                    CHECK (price >= 0),
-                ADD CONSTRAINT listings_available_quantity_nonnegative_check
-                    CHECK (available_quantity >= 0),
-                ADD CONSTRAINT listings_item_condition_allowed_check
-                    CHECK (item_condition IN ('new', 'like_new', 'good', 'fair', 'poor')),
-                ADD CONSTRAINT listings_status_allowed_check
-                    CHECK (status IN ('available', 'sold', 'inactive')),
-                ADD CONSTRAINT listings_available_requires_stock_check
-                    CHECK (status <> 'available' OR available_quantity > 0)
-            SQL);
+        if (DB::getDriverName() !== 'sqlite') {
+            DB::statement(<<<'SQL'
+                ALTER TABLE listings
+                    ADD CONSTRAINT listings_price_nonnegative_check
+                        CHECK (price >= 0),
+                    ADD CONSTRAINT listings_available_quantity_nonnegative_check
+                        CHECK (available_quantity >= 0),
+                    ADD CONSTRAINT listings_item_condition_allowed_check
+                        CHECK (item_condition IN ('new', 'like_new', 'good', 'fair', 'poor')),
+                    ADD CONSTRAINT listings_status_allowed_check
+                        CHECK (status IN ('available', 'sold', 'inactive')),
+                    ADD CONSTRAINT listings_available_requires_stock_check
+                        CHECK (status <> 'available' OR available_quantity > 0)
+                SQL);
+        }
     }
 
     public function down(): void

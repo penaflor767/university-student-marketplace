@@ -631,7 +631,11 @@ class MarketplaceCheckoutTest extends TestCase
             ->assertJsonFragment(['slug' => 'food-snacks'])
             ->assertJsonFragment(['slug' => 'bags-accessories'])
             ->assertJsonFragment(['slug' => 'clothing'])
-            ->assertJsonFragment(['slug' => 'other']);
+            ->assertJsonFragment(['slug' => 'other'])
+            ->assertJsonFragment(['slug' => 'food-and-beverages'])
+            ->assertJsonFragment(['slug' => 'school-and-study-essentials'])
+            ->assertJsonFragment(['slug' => 'clothing-and-thrifting'])
+            ->assertJsonFragment(['slug' => 'digital-goods-and-services']);
     }
 
     public function test_seller_can_upload_a_listing_image_and_api_returns_its_url(): void

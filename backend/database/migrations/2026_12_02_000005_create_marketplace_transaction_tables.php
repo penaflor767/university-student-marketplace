@@ -46,27 +46,29 @@ return new class extends Migration
             $table->index(['order_id', 'listing_id']);
         });
 
-        DB::statement(<<<'SQL'
-            ALTER TABLE cart_items
-                ADD CONSTRAINT cart_items_quantity_positive_check
-                    CHECK (quantity > 0)
-            SQL);
+        if (DB::getDriverName() !== 'sqlite') {
+            DB::statement(<<<'SQL'
+                ALTER TABLE cart_items
+                    ADD CONSTRAINT cart_items_quantity_positive_check
+                        CHECK (quantity > 0)
+                SQL);
 
-        DB::statement(<<<'SQL'
-            ALTER TABLE orders
-                ADD CONSTRAINT orders_status_allowed_check
-                    CHECK (status IN ('pending', 'paid', 'expired', 'failed')),
-                ADD CONSTRAINT orders_total_amount_positive_check
-                    CHECK (total_amount > 0)
-            SQL);
+            DB::statement(<<<'SQL'
+                ALTER TABLE orders
+                    ADD CONSTRAINT orders_status_allowed_check
+                        CHECK (status IN ('pending', 'paid', 'expired', 'failed')),
+                    ADD CONSTRAINT orders_total_amount_positive_check
+                        CHECK (total_amount > 0)
+                SQL);
 
-        DB::statement(<<<'SQL'
-            ALTER TABLE order_items
-                ADD CONSTRAINT order_items_unit_price_nonnegative_check
-                    CHECK (unit_price >= 0),
-                ADD CONSTRAINT order_items_quantity_positive_check
-                    CHECK (quantity > 0)
-            SQL);
+            DB::statement(<<<'SQL'
+                ALTER TABLE order_items
+                    ADD CONSTRAINT order_items_unit_price_nonnegative_check
+                        CHECK (unit_price >= 0),
+                    ADD CONSTRAINT order_items_quantity_positive_check
+                        CHECK (quantity > 0)
+                SQL);
+        }
     }
 
     public function down(): void
